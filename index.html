@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập 36 - Mini Game Hứng Táo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f3f5f7;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .info {
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        nav {
+            margin: 20px auto;
+        }
+
+        nav a {
+            display: inline-block;
+            padding: 10px 15px;
+            margin: 5px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        nav a:hover {
+            background: #217dbb;
+        }
+
+        #game-container {
+            width: 500px;
+            height: 400px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #8b7355;
+            border-radius: 12px;
+            background: #eaf6ff;
+        }
+
+        #basket {
+            position: absolute;
+            width: 85px;
+            height: 25px;
+            background: #8b4513;
+            border-radius: 5px 5px 15px 15px;
+            bottom: 10px;
+            left: 207px;
+        }
+
+        #apple {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            font-size: 27px;
+            line-height: 30px;
+            text-align: center;
+            top: 0;
+            left: 100px;
+        }
+
+        .score-board {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #219150;
+        }
+
+        #message {
+            color: red;
+            font-size: 25px;
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        .guide {
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>MINI GAME HỨNG TÁO</h1>
+
+    <div class="info">
+        <p><b>Họ và tên:</b> Lê Thùy Dương</p>
+        <p><b>Mã sinh viên:</b> 241A010590</p>
+    </div>
+
+    <h3>Danh sách bài tập</h3>
+
+    <nav>
+        <a href="C:\Users\Admin\Pictures\Screenshots\Screenshot (6).png">Bài 36</a>
+        <a href="C:\Users\Admin\Pictures\Screenshots\Screenshot (1).png">Bài 34</a>
+        <a href="C:\Users\Admin\Pictures\Screenshots\Screenshot (2).png">Bài 35</a>
+        <a href="C:\Users\Admin\Pictures\Screenshots\Screenshot (3).png">Bài 35a</a>
+        <a href="C:\Users\Admin\Pictures\Screenshots\Screenshot (4).png">Bài 35b</a>
+        <a href="C:\Users\Admin\Pictures\Screenshots\Screenshot (5).png">Câu hỏi 8</a>
+    </nav>
+
+    <div class="score-board">
+        Điểm: <span id="score">0</span>
+        &nbsp; | &nbsp;
+        Mạng sống: <span id="lives">3</span>
+    </div>
+
+    <div id="game-container">
+        <div id="basket"></div>
+        <div id="apple">🍎</div>
+    </div>
+
+    <button id="startBtn" onclick="startGame()">Bắt đầu</button>
+
+    <div id="message"></div>
+
+    <p class="guide">
+        Sử dụng phím ← và → để di chuyển giỏ hứng táo.
+    </p>
+
+    <script>
+        const game = document.getElementById("game-container");
+        const basket = document.getElementById("basket");
+        const apple = document.getElementById("apple");
+
+        const scoreDisplay = document.getElementById("score");
+        const livesDisplay = document.getElementById("lives");
+        const message = document.getElementById("message");
+        const startBtn = document.getElementById("startBtn");
+
+        let score = 0;
+        let lives = 3;
+
+        let basketX = 207;
+        let appleX = 100;
+        let appleY = 0;
+
+        let speed = 2;
+        let gameRunning = false;
+        let animationId = null;
+
+        const basketWidth = 85;
+        const appleSize = 30;
+
+        // Điều khiển giỏ bằng bàn phím
+        document.addEventListener("keydown", function(event) {
+
+            if (!gameRunning) return;
+
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                basketX -= 20;
+            }
+
+            if (event.key === "ArrowRight") {
+                event.preventDefault();
+                basketX += 20;
+            }
+
+            // Không cho giỏ chạy ra ngoài khung game
+            basketX = Math.max(
+                0,
+                Math.min(500 - basketWidth, basketX)
+            );
+
+            basket.style.left = basketX + "px";
+        });
+
+        // Tạo vị trí ngẫu nhiên cho táo
+        function resetApple() {
+            appleX = Math.random() * (500 - appleSize);
+            appleY = 0;
+
+            apple.style.left = appleX + "px";
+            apple.style.top = appleY + "px";
+        }
+
+        // Kiểm tra va chạm giữa táo và giỏ
+        function checkCollision() {
+
+            const basketTop = 400 - 10 - 25;
+
+            return (
+                appleX + appleSize > basketX &&
+                appleX < basketX + basketWidth &&
+                appleY + appleSize >= basketTop &&
+                appleY <= basketTop + 25
+            );
+        }
+
+        // Vòng lặp game
+        function updateGame() {
+
+            if (!gameRunning) return;
+
+            appleY += speed;
+            apple.style.top = appleY + "px";
+
+            // Nếu táo chạm giỏ
+            if (checkCollision()) {
+
+                score++;
+                scoreDisplay.textContent = score;
+
+                // Tăng nhẹ tốc độ rơi
+                speed += 0.2;
+
+                resetApple();
+            }
+
+            // Nếu táo rơi xuống đáy mà không được hứng
+            else if (appleY + appleSize >= 400) {
+
+                lives--;
+                livesDisplay.textContent = lives;
+
+                if (lives <= 0) {
+                    endGame();
+                    return;
+                }
+
+                resetApple();
+            }
+
+            animationId = requestAnimationFrame(updateGame);
+        }
+
+        // Bắt đầu game
+        function startGame() {
+
+            if (gameRunning) return;
+
+            score = 0;
+            lives = 3;
+            speed = 2;
+            basketX = 207;
+
+            scoreDisplay.textContent = score;
+            livesDisplay.textContent = lives;
+
+            message.textContent = "";
+            startBtn.textContent = "Đang chơi...";
+
+            basket.style.left = basketX + "px";
+
+            resetApple();
+
+            gameRunning = true;
+
+            updateGame();
+        }
+
+        // Kết thúc game
+        function endGame() {
+
+            gameRunning = false;
+
+            cancelAnimationFrame(animationId);
+
+            message.textContent = "GAME OVER!";
+
+            startBtn.textContent = "Chơi lại";
+        }
+
+    </script>
+
+</body>
+</html>
+
